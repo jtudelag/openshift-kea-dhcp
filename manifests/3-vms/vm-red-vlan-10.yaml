@@ -1,0 +1,62 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: rhel9-vm-red-tenant-10
+  namespace: tenant-red-vlan-10
+spec:
+  running: true
+  template:
+    metadata:
+      labels:
+        app: rhel9-vm-red-tenant-10
+    spec:
+      domain:
+        cpu:
+          cores: 1
+          sockets: 1
+          threads: 1
+        memory:
+          guest: 2Gi
+        devices:
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              masquerade: {}
+            - name: vlan10
+              bridge: {}
+      networks:
+        - name: default
+          pod: {}
+        - name: vlan10
+          multus:
+            networkName: tenant-red-vlan-10/cudn-vlan-10
+      volumes:
+        - name: rootdisk
+          dataVolume:
+            name: rhel9-vm-red-tenant-10
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              user: cloud-user
+              password: redhat
+              chpasswd:
+                expire: false
+  dataVolumeTemplates:
+    - metadata:
+        name: rhel9-vm-red-tenant-10
+      spec:
+        sourceRef:
+          kind: DataSource
+          name: rhel9
+          namespace: openshift-virtualization-os-images
+        storage:
+          resources:
+            requests:
+              storage: 30Gi

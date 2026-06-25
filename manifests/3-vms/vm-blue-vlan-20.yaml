@@ -1,0 +1,63 @@
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: rhel9-vm-blue-tenant-20-only
+  namespace: tenant-blue-vlan-20
+spec:
+  running: true
+  template:
+    metadata:
+      labels:
+        app:  rhel9-vm-blue-tenant-20-only
+    spec:
+      domain:
+        cpu:
+          cores: 1
+          sockets: 1
+          threads: 1
+        memory:
+          guest: 2Gi
+        devices:
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+          interfaces:
+            #- name: default
+            #  masquerade: {}
+            - name: vlan20
+              bridge: {}
+      networks:
+        # Only attached to the VLAN20
+        #- name: default
+        #  pod: {}
+        - name: vlan20
+          multus:
+            networkName: tenant-blue-vlan-20/cudn-vlan-20
+      volumes:
+        - name: rootdisk
+          dataVolume:
+            name: rhel9-vm-blue-tenant-20-only
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            userData: |
+              #cloud-config
+              user: cloud-user
+              password: redhat
+              chpasswd:
+                expire: false
+  dataVolumeTemplates:
+    - metadata:
+        name: rhel9-vm-blue-tenant-20-only
+      spec:
+        sourceRef:
+          kind: DataSource
+          name: rhel9
+          namespace: openshift-virtualization-os-images
+        storage:
+          resources:
+            requests:
+              storage: 30Gi
