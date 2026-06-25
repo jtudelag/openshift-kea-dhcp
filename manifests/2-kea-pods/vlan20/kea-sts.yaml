@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kea-dhcp4-vlan-20
+  namespace: kea-dhcp-servers
+spec:
+  serviceName: kea-dhcp4-vlan-20
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kea-dhcp4
+  template:
+    metadata:
+      labels:
+        app: kea-dhcp4
+      annotations:
+        k8s.v1.cni.cncf.io/networks: '[ {
+            "name": "cudn-vlan-20",
+            "namespace": "kea-dhcp-servers",
+            "ips": ["192.168.20.2/24"]
+          }]'
+    spec:
+      serviceAccountName: kea-dhcp-sa
+      automountServiceAccountToken: false
+      hostNetwork: false
+      hostPID: false
+      hostIPC: false
+      containers:
+        - name: kea-dhcp4
+          image: quay.io/jtudelag/kea-dhcp:latest
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - NET_RAW
+                - NET_BIND_SERVICE
+          ports:
+            - containerPort: 67
+              protocol: UDP
+          volumeMounts:
+            - name: kea-config
+              mountPath: /etc/kea
+              readOnly: true
+            - name: kea-leases
+              mountPath: /var/lib/kea
+            - name: kea-run
+              mountPath: /var/run/kea
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: kea-config
+          configMap:
+            name: kea-dhcp4-config-vlan-20
+            defaultMode: 0444
+        - name: kea-run
+          emptyDir:
+            sizeLimit: 10Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 10Mi
+  volumeClaimTemplates:
+    - metadata:
+        name: kea-leases
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        #storageClassName: "my-storage-class-reclaim-policy-retain"
+        resources:
+          requests:
+            storage: 1Gi
