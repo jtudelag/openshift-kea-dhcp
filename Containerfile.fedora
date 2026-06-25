@@ -1,7 +1,12 @@
 FROM registry.fedoraproject.org/fedora:43
 
-RUN dnf install -y kea && dnf clean all
+RUN dnf install -y kea libcap && dnf clean all
 
 EXPOSE 67/udp
+
+# Set file capabilities on the kea-dhcp4 binary in the container image.
+# This way allowPrivilegeEscalation: false can stay in the OpenShift SCC and Pod.
+# https://www.redhat.com/en/blog/linux-capabilities-in-openshift
+RUN setcap 'cap_net_raw,cap_net_bind_service=+ep' /usr/sbin/kea-dhcp4
 
 ENTRYPOINT ["/usr/sbin/kea-dhcp4", "-c", "/etc/kea/kea-dhcp4.conf"]
