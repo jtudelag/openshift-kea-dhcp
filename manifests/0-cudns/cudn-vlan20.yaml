@@ -1,0 +1,22 @@
+apiVersion: k8s.ovn.org/v1
+kind: ClusterUserDefinedNetwork
+metadata:
+  name: cudn-vlan-20
+spec:
+  namespaceSelector:
+    matchExpressions:
+      - key: dhcp
+        operator: In
+        values:
+          - "true"
+      - key: vlan
+        operator: In
+        values:
+          - "all"
+          - "20"
+  network:
+    topology: Layer2
+    layer2:
+      role: Secondary
+      ipam:
+        mode: Disabled

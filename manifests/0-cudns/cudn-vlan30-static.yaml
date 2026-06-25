@@ -1,0 +1,23 @@
+apiVersion: k8s.ovn.org/v1
+kind: ClusterUserDefinedNetwork
+metadata:
+  name: cudn-vlan-30-static
+spec:
+  namespaceSelector:
+    matchExpressions:
+      - key: dhcp
+        operator: In
+        values:
+          - "false"
+      - key: vlan
+        operator: In
+        values:
+          - "30"
+  network:
+    topology: Layer2
+    layer2:
+      role: Secondary
+      ipam:
+        lifecycle: Persistent
+      subnets:
+        - 192.168.30.0/24
