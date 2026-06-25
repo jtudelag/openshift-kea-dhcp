@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: tenant-red-vlan-10Apply
+  name: tenant-red-vlan-10
   labels:
     tenant: "red"
     vlan: "10"
