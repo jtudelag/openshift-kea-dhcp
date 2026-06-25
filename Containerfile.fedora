@@ -1,0 +1,7 @@
+FROM registry.fedoraproject.org/fedora:43
+
+RUN dnf install -y kea && dnf clean all
+
+EXPOSE 67/udp
+
+ENTRYPOINT ["/usr/sbin/kea-dhcp4", "-c", "/etc/kea/kea-dhcp4.conf"]
